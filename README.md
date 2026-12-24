@@ -43,11 +43,11 @@ I’m training a handwriting recognition model to read a whole line at once usin
 
 <!-- stats -->
 
-**19 public repositories** · 16 original · 3 forks · 0 published releases in original repositories
+**20 public repositories** · 17 original · 3 forks · 0 published releases in original repositories
 
 Primary languages across original repositories, by project count
 
-Python (10) · JavaScript (2) · TypeScript (1) · PowerShell (1) · CSS (1) · Jupyter Notebook (1)
+Python (11) · JavaScript (2) · TypeScript (1) · CSS (1) · PowerShell (1) · Jupyter Notebook (1)
 
 <!-- end stats -->
 
