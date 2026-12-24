@@ -22,17 +22,57 @@ def load():
 def render(end,days,prs,total,own,releases,langs):
  date=dt.date.fromisoformat(end)
  ink,red,muted='#eef4fb','#ff8095','#afc4da'
- out=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 645" width="900" role="img" aria-label="GitHub activity"><rect width="900" height="645" fill="#101b29"/>']
+ out=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 790" width="900" role="img" aria-label="GitHub activity"><rect width="900" height="790" fill="#101b29"/>']
  def t(x,y,v,size=19,c=muted,a='start',weight=400):
   out.append(f'<text x="{x}" y="{y}" text-anchor="{a}" font-family="Arial,sans-serif" font-size="{size}" font-weight="{weight}" fill="{c}">{escape(str(v))}</text>')
  def rect(x,y,w,h,c):
   out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="2" fill="{c}"/>')
  m=[sum(v for k,v in days.items() if int(k[5:7])==i) for i in range(1,date.month+1)]
- t(32,46,f'{sum(m)} contributions',28,ink,weight=600)
- t(868,45,f'{len(days)} active days   /   Jan 1 – '+date.strftime('%b %d, %Y'),20,muted,'end')
+ first=date.replace(month=1,day=1)
+ rows=[]
+ streak=best=0
+ for offset in range((date-first).days+1):
+  day=first+dt.timedelta(days=offset)
+  col,row=divmod(first.weekday()+offset,7)
+  v=days.get(day.isoformat(),0)
+  streak=streak+1 if v else 0
+  best=max(streak,best)
+  rows.append((row,col,day,v))
+ out.append('''<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#15283f"/><stop offset="1" stop-color="#0c1625"/></linearGradient><linearGradient id="beam"><stop stop-color="#87dbff" stop-opacity="0"/><stop offset="1" stop-color="#87dbff" stop-opacity=".14"/></linearGradient><clipPath id="field"><rect x="47" y="141" width="830" height="185"/></clipPath></defs><style>@media(prefers-reduced-motion:no-preference){.scan{animation:scan 14s linear infinite}.peak{animation:pulse 3s ease-in-out infinite}}@keyframes scan{0%{transform:translateX(0)}80%,100%{transform:translateX(956px)}}@keyframes pulse{50%{opacity:.28}}</style><rect width="900" height="395" fill="url(#sky)"/>''')
+ t(32,39,'Contribution history',24,ink,weight=600)
+ t(866,38,date.strftime('Jan 1 – %b %d, %Y')+'   /   UTC',17,muted,'end')
+ peak=max(rows,key=lambda r:r[3])
+ for i,(label,value,color) in enumerate([('Contributions',sum(m),ink),('Active days',len(days),'#8bc6ff'),('Best streak',str(best)+' days','#73e5cd'),('Peak day'+(' · '+peak[2].strftime('%b %d') if peak[3] else ''),peak[3],red)]):
+  x=32+i*216
+  if i:rect(x-21,65,1,60,'#35475b')
+  t(x,94,value,32,color,weight=700)
+  t(x,122,label,17,muted)
+ colors=['#263d57','#457fc0','#71bcff','#60dccc','#ff7893']
+ def tile(points,c,alpha=1):
+  out.append('<polygon points="'+' '.join(f'{x:.1f},{y:.1f}' for x,y in points)+f'" fill="{c}" opacity="{alpha}"/>')
+ for row,col,day,v in sorted(rows):
+  x=53+col*14.45+row*7.5
+  y=214+row*15
+  h=3 if not v else 6+min(45,8*v**.5)
+  color=colors[sum(v>=limit for limit in (1,3,6,12))]
+  tile([(x,y-h),(x+12,y-h),(x+18,y-h+11),(x+18,y+11),(x+6,y+11),(x,y)],color)
+  tile([(x+6,y-h+11),(x+18,y-h+11),(x+18,y+11),(x+6,y+11)],'#070e21',.44)
+  tile([(x,y-h),(x+6,y-h+11),(x+6,y+11),(x,y)],'#070e21',.66)
+  if v and v==peak[3]:out.append(f'<circle class="peak" cx="{x+9}" cy="{y-h+5}" r="3.4" fill="white"/>')
+ out.append('<g clip-path="url(#field)"><g class="scan"><path d="M-81 151H0L81 327H0Z" fill="url(#beam)"/><path d="M0 151L81 327" stroke="#aae5ff" stroke-opacity=".34"/></g></g>')
+ for month in range(1,date.month+1):
+  col=(first.weekday()+(date.replace(month=month,day=1)-first).days)//7
+  t(57+14.45*col,157,calendar.month_abbr[month],15)
+ for i,label in [(0,'Mon'),(2,'Wed'),(4,'Fri'),(6,'Sun')]:t(44+i*7.5,222+i*15,label,14,muted,'end')
+ t(32,366,'Contributions per day',17,muted)
+ for i,label in enumerate(['0','1–2','3–5','6–11','12+']):
+  rect(427+90*i,353,13,13,colors[i])
+  t(448+90*i,366,label,16)
+ out.append('<g transform="translate(0 376)">')
+ t(32,58,'Monthly totals',22,ink,weight=600)
  for i,n in enumerate(m):
   x=65+70*i
-  h=106*n/max(1,max(m))
+  h=88*n/max(1,max(m))
   c=red if n==max(m) and n else '#80a9d4'
   rect(x-20,206-h,40,h,c)
   t(x,195-h,n,19,c,'middle',600)
@@ -49,21 +89,7 @@ def render(end,days,prs,total,own,releases,langs):
   xx=[32,275,530][i]
   rect(xx,369,13,13,c)
   t(xx+24,383,f'{label}   {n}',20,ink)
- rect(32,411,836,1,'#35475b')
- t(32,451,'Daily contributions',23,ink,weight=600)
- t(868,450,'Year to date',18,muted,'end')
- first=date.replace(month=1,day=1)
- for offset in range((date-first).days+1):
-  day=first+dt.timedelta(days=offset)
-  col,row=divmod(first.weekday()+offset,7)
-  value=days.get(day.isoformat(),0)
-  shade=['#22364c','#45658b','#80a9d4','#83cdbb','#ff8095'][sum(value>=v for v in (1,3,6,12))]
-  rect(83+col*14.7,478+row*15,12,12,shade)
- for i,label in [(0,'Mon'),(2,'Wed'),(4,'Fri'),(6,'Sun')]:t(30,489+i*15,label,15)
- for i,(label,shade) in enumerate(zip(['0','1–2','3–5','6–11','12+'],['#22364c','#45658b','#80a9d4','#83cdbb','#ff8095'])):
-  rect(435+89*i,605,13,13,shade)
-  t(455+89*i,618,label,16)
- t(32,618,'Contributions per day',17,muted)
+ out.append('</g>')
  out.append('</svg>')
  return ''.join(out)
 def summary(total,own,releases,langs):
