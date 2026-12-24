@@ -38,8 +38,8 @@ def render(end,days,prs,total,own,releases,langs):
   streak=streak+1 if v else 0
   best=max(streak,best)
   rows.append((row,col,day,v))
- out.append('''<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#15283f"/><stop offset="1" stop-color="#0c1625"/></linearGradient><linearGradient id="beam"><stop stop-color="#87dbff" stop-opacity="0"/><stop offset="1" stop-color="#87dbff" stop-opacity=".14"/></linearGradient><clipPath id="field"><rect x="47" y="141" width="830" height="185"/></clipPath></defs><style>@media(prefers-reduced-motion:no-preference){.scan{animation:scan 14s linear infinite}.peak{animation:pulse 3s ease-in-out infinite}}@keyframes scan{0%{transform:translateX(0)}80%,100%{transform:translateX(956px)}}@keyframes pulse{50%{opacity:.28}}</style><rect width="900" height="395" fill="url(#sky)"/>''')
- t(32,39,'Contribution history',24,ink,weight=600)
+ out.append('''<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#15283f"/><stop offset="1" stop-color="#0c1625"/></linearGradient><linearGradient id="beam"><stop stop-color="#87dbff" stop-opacity="0"/><stop offset="1" stop-color="#87dbff" stop-opacity=".14"/></linearGradient><clipPath id="field"><rect x="47" y="141" width="830" height="185"/></clipPath></defs><style>@media(prefers-reduced-motion:no-preference){.tower{transform-box:fill-box;transform-origin:50% 100%;animation:rise 6s ease-in-out infinite}.scan{animation:scan 12s linear infinite}.peak{animation:pulse 3s ease-in-out infinite}}@keyframes rise{0%,32%,100%{transform:scaleY(1)}12%{transform:scaleY(.34)}23%{transform:scaleY(1.07)}}@keyframes scan{0%{transform:translateX(0)}80%,100%{transform:translateX(956px)}}@keyframes pulse{50%{opacity:.28}}</style><rect width="900" height="395" fill="url(#sky)"/>''')
+ t(32,39,'Contribution skyline',24,ink,weight=600)
  t(866,38,date.strftime('Jan 1 – %b %d, %Y')+'   /   UTC',17,muted,'end')
  peak=max(rows,key=lambda r:r[3])
  for i,(label,value,color) in enumerate([('Contributions',sum(m),ink),('Active days',len(days),'#8bc6ff'),('Best streak',str(best)+' days','#73e5cd'),('Peak day'+(' · '+peak[2].strftime('%b %d') if peak[3] else ''),peak[3],red)]):
@@ -55,10 +55,12 @@ def render(end,days,prs,total,own,releases,langs):
   y=214+row*15
   h=3 if not v else 6+min(45,8*v**.5)
   color=colors[sum(v>=limit for limit in (1,3,6,12))]
+  if v:out.append(f'<g class="tower" style="animation-delay:{-6+col*.075+row*.075:.3f}s">')
   tile([(x,y-h),(x+12,y-h),(x+18,y-h+11),(x+18,y+11),(x+6,y+11),(x,y)],color)
   tile([(x+6,y-h+11),(x+18,y-h+11),(x+18,y+11),(x+6,y+11)],'#070e21',.44)
   tile([(x,y-h),(x+6,y-h+11),(x+6,y+11),(x,y)],'#070e21',.66)
   if v and v==peak[3]:out.append(f'<circle class="peak" cx="{x+9}" cy="{y-h+5}" r="3.4" fill="white"/>')
+  if v:out.append('</g>')
  out.append('<g clip-path="url(#field)"><g class="scan"><path d="M-81 151H0L81 327H0Z" fill="url(#beam)"/><path d="M0 151L81 327" stroke="#aae5ff" stroke-opacity=".34"/></g></g>')
  for month in range(1,date.month+1):
   col=(first.weekday()+(date.replace(month=month,day=1)-first).days)//7
@@ -100,5 +102,7 @@ if __name__=='__main__':
  md=path.read_text(encoding='utf8')
  start,stop='<!-- stats -->','<!-- end stats -->'
  assert md.count(start)==md.count(stop)==1
+ md=md.replace('assets/activity.svg?v=2','assets/contribution-skyline.svg').replace('Monthly contributions, public pull requests and daily activity','Animated 3D contribution skyline, monthly totals and public pull requests')
+ assert 'assets/contribution-skyline.svg' in md
  path.write_text(md.split(start)[0]+start+'\n\n'+summary(*data[3:])+'\n\n'+stop+md.split(stop)[1],encoding='utf8')
- Path('assets/activity.svg').write_text(render(*data),encoding='utf8')
+ Path('assets/contribution-skyline.svg').write_text(render(*data),encoding='utf8')
