@@ -22,7 +22,7 @@ I’m training a handwriting recognition model to read a whole line at once usin
 
 ## GitHub activity
 
-![Monthly contributions, public pull requests and daily activity](assets/activity.svg)
+![Monthly contributions, public pull requests and daily activity](assets/activity.svg?v=2)
 
 <details>
 <summary>Repositories, releases and languages</summary>
