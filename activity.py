@@ -22,7 +22,7 @@ def load():
 def render(end,days,prs,total,own,releases,langs):
  date=dt.date.fromisoformat(end)
  ink,red,muted='#eef4fb','#ff8095','#afc4da'
- out=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" role="img" aria-label="GitHub activity"><rect width="900" height="430" fill="#101b29"/>']
+ out=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 645" width="900" role="img" aria-label="GitHub activity"><rect width="900" height="645" fill="#101b29"/>']
  def t(x,y,v,size=19,c=muted,a='start',weight=400):
   out.append(f'<text x="{x}" y="{y}" text-anchor="{a}" font-family="Arial,sans-serif" font-size="{size}" font-weight="{weight}" fill="{c}">{escape(str(v))}</text>')
  def rect(x,y,w,h,c):
@@ -49,6 +49,21 @@ def render(end,days,prs,total,own,releases,langs):
   xx=[32,275,530][i]
   rect(xx,369,13,13,c)
   t(xx+24,383,f'{label}   {n}',20,ink)
+ rect(32,411,836,1,'#35475b')
+ t(32,451,'Daily contributions',23,ink,weight=600)
+ t(868,450,'Year to date',18,muted,'end')
+ first=date.replace(month=1,day=1)
+ for offset in range((date-first).days+1):
+  day=first+dt.timedelta(days=offset)
+  col,row=divmod(first.weekday()+offset,7)
+  value=days.get(day.isoformat(),0)
+  shade=['#22364c','#45658b','#80a9d4','#83cdbb','#ff8095'][sum(value>=v for v in (1,3,6,12))]
+  rect(83+col*14.7,478+row*15,12,12,shade)
+ for i,label in [(0,'Mon'),(2,'Wed'),(4,'Fri'),(6,'Sun')]:t(30,489+i*15,label,15)
+ for i,(label,shade) in enumerate(zip(['0','1–2','3–5','6–11','12+'],['#22364c','#45658b','#80a9d4','#83cdbb','#ff8095'])):
+  rect(435+89*i,605,13,13,shade)
+  t(455+89*i,618,label,16)
+ t(32,618,'Contributions per day',17,muted)
  out.append('</svg>')
  return ''.join(out)
 def summary(total,own,releases,langs):
