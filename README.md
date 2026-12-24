@@ -2,31 +2,17 @@
 
 At my university gate, someone writes down each vehicle’s plate by hand. I started building a plate reader to automate that step. Now I’m exploring how to follow the same vehicle across cameras when it disappears from view.
 
-## Selected work
+## Featured projects
 
-<a href="https://github.com/Anshupadhyay1419/Multi-Camera-Vehicle-Trajectory-Reconstruction-System"><img align="left" width="138" alt="" src="assets/work-1.svg"></a>
+[![Multi-camera vehicle tracking · Reconstruct routes from camera feeds](assets/project-1.svg)](https://github.com/Anshupadhyay1419/Multi-Camera-Vehicle-Trajectory-Reconstruction-System)
 
-**[Multi-camera vehicle tracking ↗](https://github.com/Anshupadhyay1419/Multi-Camera-Vehicle-Trajectory-Reconstruction-System)**
+[![CampusOS · Track campus repairs from report to verification](assets/project-2.svg)](https://github.com/Anshupadhyay1419/CampusOS-Agent)
 
-Reconstruct a vehicle’s route from sightings across different camera feeds.
+[![University gate plate reader · YOLOv8 and PaddleOCR](assets/project-3.svg)](https://github.com/Anshupadhyay1419/alpr-university-gate)
 
-<br clear="left">
+[![Clinic Inbox Agent · Triage synthetic patient messages](assets/project-4.svg)](https://github.com/Anshupadhyay1419/Patient-Message-Inbox-Agent)
 
-<a href="https://github.com/Anshupadhyay1419/alpr-university-gate"><img align="left" width="138" alt="" src="assets/work-2.svg"></a>
-
-**[University gate plate reader ↗](https://github.com/Anshupadhyay1419/alpr-university-gate)**
-
-Detect license plates and read their characters to log campus arrivals and departures.
-
-<br clear="left">
-
-<a href="https://github.com/Anshupadhyay1419/CampusOS-Agent"><img align="left" width="138" alt="" src="assets/work-3.svg"></a>
-
-**[CampusOS ↗](https://github.com/Anshupadhyay1419/CampusOS-Agent)**
-
-Turn a photo or a written report of a campus problem into a work order that students can track and verify.
-
-<br clear="left">
+[![SupplyRescue AI · Compare replacement suppliers in a local simulation](assets/project-5.svg)](https://github.com/Anshupadhyay1419/SupplyRescue-AI)
 
 ### In progress
 
@@ -36,7 +22,7 @@ I’m training a handwriting recognition model to read a whole line at once usin
 
 ## GitHub activity
 
-![Monthly contributions and public pull requests](assets/activity.svg)
+![Monthly contributions, public pull requests and daily activity](assets/activity.svg)
 
 <details>
 <summary>Repositories, releases and languages</summary>
